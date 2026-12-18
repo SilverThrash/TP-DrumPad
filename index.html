@@ -8,6 +8,14 @@
     <script defer src="./script.js"></script>
   </head>
   <body>
+    <svg style="position: fixed; width: 0; height: 0;">
+      <filter id="grana-grunge">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </svg>
+
+  <div class="main">
     <h1>DRUM PAD</h1>
 
     <div class="pad">
@@ -47,8 +55,19 @@
         <kbd>C</kbd>
         <span class="sound">tink</span>
       </div>
-     
     </div>
+  </div>
+    <div class="repeatPlay">
+      <div data-key="r" class="key">
+        <kbd>R</kbd>
+        <span class="sound">Record</span>
+      </div>
+      <div data-key="p" class="key">
+        <kbd>P</kbd>
+        <span class="sound">Play</span>
+      </div>
+    </div>
+  
 
     <!-- Sources audio -->
     <audio data-key="a" src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/1159990/clap.wav"></audio>
