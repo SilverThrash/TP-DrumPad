@@ -1,4 +1,5 @@
 let isRecording = false;
+let isPlaying = false;
 let startTime = 0;
 let recordedSequence = [];
 
@@ -15,6 +16,9 @@ document.addEventListener('keydown', (e) => {
     }
 
     if (pressedKey === 'r') {
+        if (isPlaying === true) {
+            return;
+        } else {
         selectedPad.classList.toggle('playing');
         isRecording = !isRecording;
             if (isRecording === true) {
@@ -22,8 +26,17 @@ document.addEventListener('keydown', (e) => {
                 recordedSequence = [];
             }
         return;
-    } else {
-    selectedPad.classList.add('playing');
+    }} else if (pressedKey === 'p') {
+       if (isRecording === true || recordedSequence.length === 0 || isPlaying === true) {
+        return;
+       } else {
+        selectedPad.classList.add('playing');
+        playSequence();
+       }
+        return;
+    } 
+    else {
+        selectedPad.classList.add('playing');
     }
 
     let selectedAudio = document.querySelector(`audio[data-key="${pressedKey}"]`);
@@ -36,17 +49,41 @@ document.addEventListener('keydown', (e) => {
 
     if (isRecording) {
         recordedSequence.push({key: pressedKey, time: Date.now() - startTime});
-        console.log(recordedSequence);
     }
 })
 
 document.addEventListener('keyup', (e) => { 
     let releasedKey = e.key.toLowerCase();
     let selectedPad = document.querySelector(`.key[data-key="${releasedKey}"]`);
-    if (!selectedPad || `${releasedKey}` === "r") {
+    if (!selectedPad || `${releasedKey}` === "r" || `${releasedKey}` === "p") {
         return;
     }
 
     selectedPad.classList.remove('playing');
  })
+
+ function suonaTasto(tasto) {
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: tasto}));
+    setTimeout (() => {
+    document.dispatchEvent(new KeyboardEvent('keyup', {key: tasto}));
+    }, 300);
+ }
+
+async function playSequence() {
+    isPlaying = true;
+    let promises = recordedSequence.map((item) =>
+     { return new Promise ((resolve) => {
+    setTimeout(() => {
+        suonaTasto(item.key);
+    }, item.time);
+    setTimeout(() => {
+     resolve(); 
+   }, item.time + 300);
+});
+     });
+     await Promise.all(promises);
+     let playButton = document.querySelector('.key[data-key="p"]');
+     playButton.classList.remove('playing');
+     isPlaying = false;
+}
 
